@@ -3,7 +3,25 @@ import { CippIcons } from '../../../../utils/icon-registry'
 import { CippTablePage } from '../../../../components/CippComponents/CippTablePage.jsx'
 import { CippAddTenantAllowBlockListDrawer } from '../../../../components/CippComponents/CippAddTenantAllowBlockListDrawer.jsx'
 import { useCippReportDB } from '../../../../components/CippComponents/CippReportDBControls'
+import { Chip } from '@mui/material'
 import { Stack } from '@mui/system'
+
+const cellRenderers = {
+  Action: ({ Action }, defaultCell) => {
+    const action = typeof Action === 'string' ? Action.toLowerCase() : ''
+    if (action !== 'allow' && action !== 'block') {
+      return defaultCell
+    }
+    return (
+      <Chip
+        size="small"
+        variant="outlined"
+        label={Action}
+        color={action === 'block' ? 'error' : 'success'}
+      />
+    )
+  },
+}
 
 const Page = () => {
   const pageTitle = 'Tenant Allow/Block Lists'
@@ -61,6 +79,7 @@ const Page = () => {
         queryKey={reportDB.resolvedQueryKey}
         actions={actions}
         simpleColumns={simpleColumns}
+        cellRenderers={cellRenderers}
         cardButton={
           <Stack direction="row" spacing={1} sx={{
             alignItems: "center"
