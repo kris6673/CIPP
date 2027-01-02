@@ -38938,6 +38938,10 @@
                   "ClearImmutableId": {
                     "type": "boolean"
                   },
+                  "ConvertToCloudManaged": {
+                    "type": "boolean",
+                    "description": "Only users synced from on-premises AD are converted; Exchange takes a minute or two to see the change."
+                  },
                   "ConvertToShared": {
                     "type": "boolean"
                   },
