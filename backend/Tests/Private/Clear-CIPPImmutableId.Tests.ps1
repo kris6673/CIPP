@@ -13,6 +13,7 @@ BeforeAll {
     function Write-LogMessage { param($headers, $API, $APIName, $tenant, $TenantFilter, $message, $Sev, $Severity, $LogData) }
     function Get-CippException { param($Exception) @{ NormalizedError = "$Exception" } }
     function Add-CIPPScheduledTask { param($Task, $hidden, $DisallowDuplicateName) }
+    function Test-CIPPUserOnPremisesSynced { param($TenantFilter, $UserID) }
 
     . $FunctionPath
 }
@@ -22,6 +23,7 @@ Describe 'Clear-CIPPImmutableId' {
         Mock -CommandName Write-LogMessage -MockWith { }
         Mock -CommandName Add-CIPPScheduledTask -MockWith { }
         Mock -CommandName Clear-CIPPOnPremisesAttributes -MockWith { "cleared $($Attributes -join ',')" }
+        Mock -CommandName Test-CIPPUserOnPremisesSynced -MockWith { $false }
     }
 
     It 'delegates to the shared helper with the immutable ID only' {
@@ -45,6 +47,7 @@ Describe 'Clear-CIPPImmutableId' {
 
     It 'schedules a delta-query task instead of clearing when the user is still synced' {
         $User = [pscustomobject]@{ onPremisesSyncEnabled = $true; onPremisesImmutableId = 'AbCd==' }
+        Mock -CommandName Test-CIPPUserOnPremisesSynced -MockWith { $true }
 
         $Result = Clear-CIPPImmutableId -UserID 'user-guid' -TenantFilter 'contoso.com' -User $User -Username 'ada@contoso.com'
 
@@ -53,6 +56,16 @@ Describe 'Clear-CIPPImmutableId' {
             $Task.Command.value -eq 'Clear-CIPPImmutableID' -and $Task.Trigger.EventType -eq 'deleted' -and $Task.Parameters.UserID -eq 'user-guid'
         }
         Should -Invoke Clear-CIPPOnPremisesAttributes -Times 0
+    }
+
+    It 'clears immediately when the user was switched to cloud managed after the job read it' {
+        $User = [pscustomobject]@{ onPremisesSyncEnabled = $true; onPremisesImmutableId = 'AbCd==' }
+
+        Clear-CIPPImmutableId -UserID 'user-guid' -TenantFilter 'contoso.com' -User $User
+
+        Should -Invoke Test-CIPPUserOnPremisesSynced -Times 1 -ParameterFilter { $UserID -eq 'user-guid' }
+        Should -Invoke Clear-CIPPOnPremisesAttributes -Times 1
+        Should -Invoke Add-CIPPScheduledTask -Times 0
     }
 
     It 'does nothing when the user object has no immutable ID' {

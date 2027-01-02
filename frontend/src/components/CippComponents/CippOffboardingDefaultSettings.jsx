@@ -258,6 +258,16 @@ export const CippOffboardingDefaultSettings = (props) => {
             ),
           },
           {
+            label: 'Convert to cloud managed (AD-synced users)',
+            value: (
+              <CippFormComponent
+                type="switch"
+                name="offboardingDefaults.ConvertToCloudManaged"
+                formControl={formControl}
+              />
+            ),
+          },
+          {
             label: 'Disable OneDrive Sharing Links',
             value: (
               <CippFormComponent

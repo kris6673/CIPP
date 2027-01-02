@@ -94,6 +94,7 @@ The card shows which defaults are in use. **Using User Defaults** means the tena
 | Remove all MFA Devices                        | Removes the user's registered authentication methods.                                                                    |
 | Remove Teams Phone DID                        | Releases the phone number assigned to the user in Teams.                                                                 |
 | Clear Immutable ID                            | Clears the immutable ID, which is needed where the account is to be rematched or moved out of directory synchronisation. |
+| Convert to cloud managed (AD-synced users)    | Switches a user synced from on-premises AD to cloud managed before the other steps run. |
 | Disable OneDrive Sharing Links                | Disables the sharing links the user created from their OneDrive.                                                         |
 | Out of Office Message                         | The automatic reply set on the leaver's mailbox. Left blank, automatic replies are not touched. CIPP `%variable%` tokens, such as `%tenantname%` and this tenant's custom variables, stay literal in the editor and are resolved when the offboarding runs. See [offboarding-wizard.md](../../identity/administration/offboarding-wizard.md "mention"). |
 

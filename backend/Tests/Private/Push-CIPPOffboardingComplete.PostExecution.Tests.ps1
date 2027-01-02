@@ -113,4 +113,22 @@ Describe 'Push-CIPPOffboardingComplete post-execution tracking' {
         Should -Invoke Set-CIPPAsyncDeploymentStep -Times 0 -Exactly
         Should -Invoke Update-AzDataTableEntity -Times 0 -Exactly -ParameterFilter { $null -ne $Entity.PostExecutionResults }
     }
+
+    It 'logs a failed step as a warning, not as a successful offboarding' {
+        $Item = New-CompletionItem -PostExecution ''
+        $Item.Results = @(
+            'Successfully revoked sessions for pat@contoso.com'
+            'Failed to execute Set-CIPPSignInState : WARNING: User pat@contoso.com is AD Sync enabled.'
+            , @([pscustomobject]@{ resultText = 'Removed from Sales'; state = 'success' }, [pscustomobject]@{ resultText = 'Could not remove from AD group'; state = 'error' })
+        )
+
+        Push-CIPPOffboardingComplete -Item $Item | Should -Be 'Offboarding completed for pat@contoso.com with 2 failed step(s)'
+        Should -Invoke Write-LogMessage -Times 1 -Exactly -ParameterFilter { $sev -eq 'Warning' -and $message -like '*2 failed step(s)' }
+        Should -Invoke Write-LogMessage -Times 0 -Exactly -ParameterFilter { $message -like '*completed successfully*' }
+    }
+
+    It 'logs success when every step succeeded' {
+        Push-CIPPOffboardingComplete -Item (New-CompletionItem -PostExecution '') | Should -Be 'Offboarding completed successfully for pat@contoso.com'
+        Should -Invoke Write-LogMessage -Times 1 -Exactly -ParameterFilter { $sev -eq 'Info' -and $message -like '*completed successfully*' }
+    }
 }

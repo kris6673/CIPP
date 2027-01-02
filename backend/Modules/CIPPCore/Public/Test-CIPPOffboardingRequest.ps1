@@ -69,7 +69,7 @@ function Test-CIPPOffboardingRequest {
         'ConvertToShared', 'HideFromGAL', 'removeCalendarInvites', 'removePermissions', 'removeCalendarPermissions',
         'RemoveRules', 'RemoveMobile', 'WipeMobile', 'RemoveGroups', 'RemoveGroupOwnership', 'RemoveRoles', 'RemoveManager', 'RemoveLicenses', 'RevokeSessions', 'DisableSignIn',
         'ClearImmutableId', 'ResetPass', 'RemoveMFADevices', 'RemoveTeamsPhoneDID', 'DeleteUser',
-        'DisableOneDriveSharing', 'disableForwarding'
+        'DisableOneDriveSharing', 'disableForwarding', 'ConvertToCloudManaged'
     )
     $CollectionActions = @('AccessNoAutomap', 'AccessAutomap', 'AccessSendAs', 'AccessSendOnBehalf', 'OnedriveAccess', 'OneDriveCopyTo', 'AddLicenses')
 

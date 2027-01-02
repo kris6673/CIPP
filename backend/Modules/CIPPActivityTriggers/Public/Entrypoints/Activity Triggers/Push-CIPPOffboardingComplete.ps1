@@ -41,6 +41,15 @@ function Push-CIPPOffboardingComplete {
             }
         )
 
+        # Same rule as the progress row in Push-CIPPOffboardingTask: a step failed when it threw ('Failed to execute ...') or returned an error line
+        $FailedSteps = 0
+        foreach ($BatchResult in $Results) {
+            foreach ($Line in @($BatchResult)) {
+                if ($Line.state -eq 'error' -or [string]($Line.resultText ?? $Line) -match '^\s*(Error|Failed)\b') { $FailedSteps++; break }
+            }
+        }
+        $Outcome = if ($FailedSteps -gt 0) { "Offboarding completed for $Username with $FailedSteps failed step(s)" } else { "Offboarding completed successfully for $Username" }
+
         # Process results in the same way as Push-ExecScheduledCommand
         if ($FlattenedResults.Count -eq 0) {
             $ProcessedResults = "Offboarding completed successfully for $Username"
@@ -103,8 +112,6 @@ function Push-CIPPOffboardingComplete {
                 TaskState    = 'Completed'
             }
 
-            Write-LogMessage -API 'Offboarding' -tenant $TenantFilter -message "Offboarding completed successfully for $Username" -sev Info -headers $Headers
-
             # Send post-execution alerts if configured, and keep each delivery outcome with the task and
             # on the progress row, so a failed webhook, email or PSA note is as visible as a failed step.
             if ($TaskInfo.PostExecution -and $ProcessedResults) {
@@ -158,8 +165,8 @@ function Push-CIPPOffboardingComplete {
             $FinalStatus = if (@($Row.Steps | Where-Object { $_.Status -eq 'failed' }).Count -gt 0) { 'failed' } else { 'succeeded' }
             Set-CIPPAsyncDeploymentStatus -JobId $Item.Parameters.DeploymentId -Name $Username -Status $FinalStatus -Logs $StoredResults
         }
-        Write-LogMessage -API 'Offboarding' -tenant $TenantFilter -message "Offboarding completed for $Username" -sev Info -headers $Headers
-        return "Offboarding completed for $Username"
+        Write-LogMessage -API 'Offboarding' -tenant $TenantFilter -message $Outcome -sev ($FailedSteps -gt 0 ? 'Warning' : 'Info') -headers $Headers
+        return $Outcome
 
     } catch {
         $ErrorMsg = "Failed to complete offboarding for $Username : $($_.Exception.Message)"

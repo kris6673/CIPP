@@ -179,6 +179,7 @@ export const CippWizardOffboarding = (props) => {
       formControl.setValue('RevokeSessions', false)
       formControl.setValue('DisableSignIn', false)
       formControl.setValue('ClearImmutableId', false)
+      formControl.setValue('ConvertToCloudManaged', false)
       formControl.setValue('ResetPass', false)
       formControl.setValue('RemoveMFADevices', false)
       formControl.setValue('RemoveTeamsPhoneDID', false)
@@ -434,6 +435,14 @@ export const CippWizardOffboarding = (props) => {
                 For example, a licence that keeps the mailbox archive. Remove Licenses leaves these
                 in place.
               </Typography>
+              <CippFormComponent
+                name="ConvertToCloudManaged"
+                label="Convert to cloud managed (AD-synced users)"
+                type="switch"
+                formControl={formControl}
+                disabled={!!deleteUser}
+                helperText="Runs first, and only for users synced from on-premises AD, so sign-in can be disabled and the user hidden from the address list in the cloud. The on-premises AD account is not changed: disable it there, and remove AD-synced group memberships in AD. Needs Connect Sync 2.5.76.0 or Cloud Sync 1.1.1370.0 or later, no AD FS federation and no on-premises Exchange."
+              />
               <CippFormComponent
                 name="RevokeSessions"
                 label="Revoke all sessions"

@@ -14,8 +14,7 @@ function Set-CIPPResetPassword {
         # A guest's name holds '#EXT#', which must be escaped in the address.
         $UserPath = [uri]::EscapeDataString($UserID)
 
-        $UserDetails = New-GraphGetRequest -uri "https://graph.microsoft.com/v1.0/users/$($UserPath)?`$select=onPremisesSyncEnabled" -noPagination $true -tenantid $TenantFilter -verbose
-        $IsSynced = $UserDetails.onPremisesSyncEnabled -eq $true
+        $IsSynced = Test-CIPPUserOnPremisesSynced -TenantFilter $TenantFilter -UserID $UserID
 
         if ($IsSynced) {
             $ResetBody = @{ 'newPassword' = $password } | ConvertTo-Json -Compress

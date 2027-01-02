@@ -15,11 +15,11 @@ function Set-CIPPSignInState {
             accountEnabled = [bool]$AccountEnabled
         }
         $body = ConvertTo-Json -InputObject $body -Compress -Depth 5
-        $UserDetails = New-GraphGetRequest -uri "https://graph.microsoft.com/v1.0/users/$($UserPath)?`$select=onPremisesSyncEnabled" -noPagination $true -tenantid $TenantFilter -verbose
+        $IsSynced = Test-CIPPUserOnPremisesSynced -TenantFilter $TenantFilter -UserID $UserID
         $null = New-GraphPostRequest -uri "https://graph.microsoft.com/v1.0/users/$($UserPath)" -tenantid $TenantFilter -type PATCH -body $body -verbose
         Write-LogMessage -headers $Headers -API $APIName -message "Successfully set account enabled state to $AccountEnabled for $UserID" -Sev 'Info' -tenant $TenantFilter
 
-        if ($UserDetails.onPremisesSyncEnabled -eq $true) {
+        if ($IsSynced) {
             throw "WARNING: User $UserID is AD Sync enabled. Please enable/disable in the local AD."
         } else {
             return "Successfully set account enabled state to $AccountEnabled for $UserID"

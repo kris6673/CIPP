@@ -51,6 +51,9 @@ function Invoke-CIPPOffboardingJob {
         # Licence removal is deferred to a later task, so it is told to keep the licences assigned here.
         $AddLicenseSkuIds = @($Options.AddLicenses | ForEach-Object { [string]($_.value ?? $_) } | Where-Object { $_ })
 
+        # Only users synced from on-premises AD are converted; Exchange takes a minute or two to see the change.
+        $ConvertToCloudManaged = $Options.ConvertToCloudManaged -eq $true -and $User.onPremisesSyncEnabled -eq $true
+
         # Build dynamic batch of offboarding tasks based on selected options
         $Batch = [System.Collections.Generic.List[object]]::new()
 
@@ -64,6 +67,20 @@ function Invoke-CIPPOffboardingJob {
         # the wipe is delivered on the device's next Exchange connection, so the account must still be
         # able to authenticate and the ActiveSync partnership must still exist when it is issued.
         $TaskOrder = @(
+            @{
+                Title      = 'Convert to cloud managed'
+                Condition  = { $ConvertToCloudManaged }
+                Cmdlet     = 'Set-CIPPCloudManaged'
+                Parameters = @{
+                    TenantFilter   = $TenantFilter
+                    Id             = $UserID
+                    DisplayName    = $DisplayName
+                    Type           = 'User'
+                    IsCloudManaged = $true
+                    APIName        = $APIName
+                    Headers        = $Headers
+                }
+            }
             @{
                 Title      = 'Wipe mobile devices (account data only)'
                 Condition  = { $Options.WipeMobile -eq $true }
@@ -120,6 +137,7 @@ function Invoke-CIPPOffboardingJob {
                     tenantFilter = $TenantFilter
                     UserID       = $Username
                     hidefromgal  = $true
+                    RetryCount   = $ConvertToCloudManaged ? 36 : 0
                     APIName      = $APIName
                     Headers      = $Headers
                 }

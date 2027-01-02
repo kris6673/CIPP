@@ -63,6 +63,7 @@ A label on the card indicates which defaults are currently in effect: **Using Te
 | Remove all MFA Devices                        | Removes the user's registered multi-factor authentication methods.     |
 | Remove Teams Phone DID                        | Removes the phone number assigned to the user in Teams.                |
 | Clear Immutable ID                            | Clears the user's immutable ID.                                        |
+| Convert to cloud managed (AD-synced users)    | Switches a user synced from on-premises AD to cloud managed before the other steps run. |
 | Disable OneDrive Sharing Links                | Disables the sharing links the user created in OneDrive.               |
 | Out of Office Message                         | Default automatic reply for offboardings. Leave blank to not set. Supports CIPP `%variable%` tokens (for example `%tenantname%` and tenant custom variables), which are resolved when the offboarding job runs. `%username%` is not the offboarded user. |
 

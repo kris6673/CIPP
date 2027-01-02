@@ -2,7 +2,7 @@
 
 BeforeAll {
     $RepoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSCommandPath))
-    foreach ($Name in 'Set-CIPPSignInState', 'Set-CIPPResetPassword', 'Revoke-CIPPSessions') {
+    foreach ($Name in 'Set-CIPPSignInState', 'Set-CIPPResetPassword', 'Revoke-CIPPSessions', 'Test-CIPPUserOnPremisesSynced') {
         . (Join-Path $RepoRoot "Modules/CIPPCore/Public/$Name.ps1")
     }
 
@@ -20,7 +20,7 @@ Describe 'User actions sent with a name' {
     It '<Command> (synced: <Synced>) escapes a guest name in every address and leaves an object id alone' -ForEach @(
         @{ Command = 'Set-CIPPSignInState'; Params = @{ AccountEnabled = $false }; Synced = $false; Calls = 2 }
         @{ Command = 'Set-CIPPResetPassword'; Params = @{}; Synced = $false; Calls = 2 }
-        @{ Command = 'Set-CIPPResetPassword'; Params = @{}; Synced = $true; Calls = 2 }
+        @{ Command = 'Set-CIPPResetPassword'; Params = @{}; Synced = $true; Calls = 3 }
         @{ Command = 'Revoke-CIPPSessions'; Params = @{}; Synced = $false; Calls = 1 }
     ) {
         $script:Synced = $Synced
