@@ -109,3 +109,25 @@ describe('CippWizardVacationConfirmation HaloPSA ticket', () => {
     }
   })
 })
+
+describe('CippWizardVacationConfirmation out of office', () => {
+  beforeEach(() => mutate.mockClear())
+
+  it('sends an emptied editor as no message, so each user keeps their own', () => {
+    renderWithProviders(
+      <Harness
+        defaultValues={{
+          enableOOO: true,
+          oooInternalMessage: '<p></p>',
+          oooExternalMessage: '<p>Back on Monday</p>',
+        }}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+
+    const [request] = mutate.mock.calls.find(([req]) => req.url === '/api/ExecScheduleOOOVacation')
+    expect(request.data.internalMessage).toBe('')
+    expect(request.data.externalMessage).toBe('<p>Back on Monday</p>')
+  })
+})

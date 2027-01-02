@@ -207,13 +207,17 @@ const PoliciesDeployedPage = () => {
   const getTemplateRows = {
     QuarantineTemplate: (policy) => {
       const name = policy.displayName?.value || policy.displayName
+      if (!name) return []
       return { standardKey: `QuarantineTemplate.${name}`, name: `Quarantine Policy: ${name}` }
     },
     ReusableSettingsTemplate: (setting) =>
-      [setting.TemplateList ?? []].flat().map((template) => ({
-        standardKey: `ReusableSettingsTemplate.${template.value}`,
-        name: `Reusable Setting: ${template.label || template.value}`,
-      })),
+      [setting.TemplateList ?? []].flat().map((template) => {
+        const id = template.value ?? template
+        return {
+          standardKey: `ReusableSettingsTemplate.${id}`,
+          name: `Reusable Setting: ${template.label || id}`,
+        }
+      }),
   }
 
   // Process Security Standards (everything NOT IntuneTemplates or ConditionalAccessTemplates)

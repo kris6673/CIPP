@@ -105,9 +105,11 @@ Describe 'Invoke-ListAuditLogRuleMatches' {
     }
 
     It 'reads the log of a record saved from an audit log search, which keeps its workload under auditData' {
-        $Record = @{ id = 'r1'; operation = 'New-InboxRule'; auditData = @{ Workload = 'Exchange'; Operation = 'New-InboxRule' } }
+        $Record = @{ id = 'r1'; operation = 'New-InboxRule'; userId = 'contoso.onmicrosoft.com\tenant: 1, object: 2'; createdDateTime = '2027-01-01T10:00:00Z'; auditData = @{ Workload = 'Exchange'; Operation = 'New-InboxRule'; UserId = 'amy@contoso.com'; CreationTime = '2027-01-01T10:00:00' } }
         $Response = Invoke-Check
         $Response.Body.Metadata.Log | Should -Be 'Exchange'
+        $Response.Body.Metadata.User | Should -Be 'amy@contoso.com'
+        $Response.Body.Metadata.CreationTime | Should -Not -BeNullOrEmpty
         $Response.Body.Results.Where({ $_.Alert -eq 'First match' }).Outcome | Should -Be 'Fires'
         $Response.Body.Results.Where({ $_.Alert -eq 'Reads SharePoint' }).Outcome | Should -Be 'OtherLog'
     }

@@ -14,8 +14,7 @@ function Invoke-ListContainerLogs {
     $Action = $Request.Query.Action ?? 'ReadLog'
 
     # ── Helper: parse raw log lines into structured objects ──
-    # Takes every matching line, newest first. The limit counts entries here: LogBridge would also count
-    # the lines skipped below, so one long stack trace could use up most of it.
+    # The limit counts entries, not lines: LogBridge would also count the stack-trace lines skipped below.
     function ConvertTo-LogEntry {
         param([string[]]$Lines, [int]$Tail, [bool]$SortNewest)
         $Count = 0

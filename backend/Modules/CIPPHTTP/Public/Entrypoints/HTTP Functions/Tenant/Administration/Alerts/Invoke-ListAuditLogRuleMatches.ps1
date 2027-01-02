@@ -140,7 +140,7 @@ function Invoke-ListAuditLogRuleMatches {
                 RuleKey    = $Rule.RuleId
             }
         }
-        $First = $Records[0]
+        $First = $Records[0].auditData ?? $Records[0]
         $StatusCode = [HttpStatusCode]::OK
         $Body = @{
             Results  = @($Results | Sort-Object -Property @{ Expression = { @('Fires', 'AlsoMatches', 'Close', 'CountsToward', 'Excluded', 'NotChecked', 'OtherActivity', 'OtherLog').IndexOf($_.Outcome) } }, Alert)

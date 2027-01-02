@@ -372,7 +372,7 @@ const ContainerLogsFilter = ({ onSubmitFilter }) => {
                     <CippFormComponent
                       type="textField"
                       name="tail"
-                      label="Max Lines"
+                      label="Max Entries"
                       formControl={guidedForm}
                       placeholder="500"
                     />

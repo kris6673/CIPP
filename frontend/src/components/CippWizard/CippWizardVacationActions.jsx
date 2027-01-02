@@ -22,8 +22,10 @@ import { getCippValidator } from '../../utils/get-cipp-validator'
 import countryList from '../../data/countryList.json'
 
 // Exchange and the editor both return markup for an empty message.
-const hasText = (html) =>
-  !!new DOMParser().parseFromString(html || '', 'text/html').body.textContent.trim()
+export const hasText = (html) => {
+  const body = new DOMParser().parseFromString(html || '', 'text/html').body
+  return !!body.textContent.trim() || !!body.querySelector('img')
+}
 
 export const CippWizardVacationActions = (props) => {
   const { formControl, onPreviousStep, onNextStep, currentStep, lastStep } = props

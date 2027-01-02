@@ -46,6 +46,12 @@ Describe 'Invoke-CIPPStandardSensitiveInfoTypeTemplate report and alert' {
         Should -Invoke Write-StandardsAlert -Times 1 -Exactly -ParameterFilter { $message -like '*: Deleted template (template no longer exists in CIPP)' }
     }
 
+    It 'does not report a selection entry without a value as a deleted template' {
+        $script:Settings.sensitiveInfoTypeTemplate = @([pscustomobject]@{ value = 'tpl-1' }; [pscustomobject]@{ value = ''; label = 'Empty' })
+        Invoke-CIPPStandardSensitiveInfoTypeTemplate -Tenant $script:Tenant -Settings $script:Settings
+        $script:Current | Should -Be $script:Expected
+    }
+
     It 'still reports a type that is really missing' {
         $script:Sits = @('A')
         Invoke-CIPPStandardSensitiveInfoTypeTemplate -Tenant $script:Tenant -Settings $script:Settings

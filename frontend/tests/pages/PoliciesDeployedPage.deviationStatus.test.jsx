@@ -168,13 +168,14 @@ describe('Policies and Settings Deployed - deviation status', () => {
       // Get-CIPPDrift keeps the quarantine policy name hex encoded: 2331 is #1
       [driftRow('drift-1', { 'standards.QuarantineTemplate.2331': 'Accepted' })],
       {
-        QuarantineTemplate: ['Release allowed', 'Ask first', '#1', 'Never compared'].map(policy),
+        QuarantineTemplate: [...['Release allowed', 'Ask first', '#1', 'Never compared'].map(policy), { displayName: '' }],
         ReusableSettingsTemplate: [
           null,
           {
             TemplateList: [
               { value: 'reusable-1', label: 'Office addresses' },
               { value: 'reusable-2', label: 'Printer addresses' },
+              'reusable-3',
             ],
           },
         ],
@@ -188,6 +189,7 @@ describe('Policies and Settings Deployed - deviation status', () => {
       'QuarantineTemplate.Never compared': 'Not Configured',
       'ReusableSettingsTemplate.reusable-1': 'Deployed',
       'ReusableSettingsTemplate.reusable-2': 'Deviation - New',
+      'ReusableSettingsTemplate.reusable-3': 'Not Configured',
     })
   })
 })

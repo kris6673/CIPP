@@ -46,7 +46,7 @@ function Invoke-CIPPStandardSensitivityLabelTemplate {
     $TemplateRows = @(Get-CIPPAzDataTableEntity @Table -Filter $Filter -ErrorAction Stop)
     $Templates = $TemplateRows | ForEach-Object { $_.JSON | ConvertFrom-Json }
 
-    $MissingTemplates = @($TemplateSelection | Where-Object { ($_.value ?? $_) -notin $TemplateRows.RowKey } | ForEach-Object { $_.label ?? $_.value ?? $_ })
+    $MissingTemplates = @($TemplateSelection | Where-Object { ($_ -is [string] -or $_.value) -and ($_.value ?? $_) -notin $TemplateRows.RowKey } | ForEach-Object { $_.label ?? $_.value ?? $_ })
     if ($MissingTemplates.Count -gt 0) {
         Write-LogMessage -API 'Standards' -tenant $Tenant -message "Selected sensitivity label templates no longer exist: $($MissingTemplates -join ', '). Re-select them in the standards template." -sev Error
     }

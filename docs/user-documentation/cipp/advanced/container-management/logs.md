@@ -50,7 +50,7 @@ The Guided Filter builds a search from labelled fields without writing a query, 
 | Time Range                           | Restrict results to a preset window (from the last 15 minutes up to the last 24 hours), a custom range, or no time filter at all. |
 | Log Level                            | Restrict results to a single severity, or all levels.                                                                             |
 | Search Text                          | Only include lines containing this text.                                                                                          |
-| Max Lines                            | The maximum number of matching lines to return. Defaults to 500.                                                                  |
+| Max Entries                          | The maximum number of matching entries to return. Defaults to 500.                                                                |
 | Exclude Text                         | Omit any lines containing this text.                                                                                              |
 | Regex Pattern                        | Only include lines matching this regular expression.                                                                              |
 | Newest First                         | Sort the results with the most recent entries at the top.                                                                         |

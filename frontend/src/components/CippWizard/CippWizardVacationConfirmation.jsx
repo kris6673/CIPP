@@ -14,6 +14,7 @@ import { ApiPostCall } from '../../api/ApiCall'
 import { useWatch } from 'react-hook-form'
 import Link from 'next/link'
 import { CippWizardActionsRow } from "./CippWizardActionsRow";
+import { hasText } from './CippWizardVacationActions'
 
 export const CippWizardVacationConfirmation = (props) => {
   const { formControl, onPreviousStep, currentStep } = props
@@ -145,8 +146,8 @@ export const CippWizardVacationConfirmation = (props) => {
       const oooData = {
         tenantFilter,
         Users: values.Users,
-        internalMessage: values.oooInternalMessage,
-        externalMessage: values.oooExternalMessage,
+        internalMessage: hasText(values.oooInternalMessage) ? values.oooInternalMessage : '',
+        externalMessage: hasText(values.oooExternalMessage) ? values.oooExternalMessage : '',
         startDate: values.startDate,
         endDate: values.endDate,
         reference: values.reference || null,
