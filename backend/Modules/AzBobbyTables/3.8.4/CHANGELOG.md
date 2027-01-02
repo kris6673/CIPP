@@ -6,6 +6,34 @@ The format is based on and uses the types of changes according to [Keep a Change
 
 ### Fixed
 
+- `Get-AzDataTableLargeEntity` no longer returns other entities whose RowKey starts with the RowKey of a split entity it reassembles. When a filter matched only some rows of a split entity, the missing rows were fetched by a RowKey range starting at the entity's own RowKey, so reading `task1` also returned a complete `task10` or `task1-partner` from the same partition and downloaded all of their rows. Part rows are now fetched from the `{RowKey}-part` range and kept only when `OriginalEntityId` names the entity, and the root row is read by key only when the filter did not return it. Recovery also no longer downloads the root row a second time.
+- `Add-AzDataTableLargeEntity` and `Update-AzDataTableLargeEntity` no longer fail with `PropertyValueTooLarge` on a string of more than roughly 66 million characters. The `SplitOverProps` manifest listed every chunk property by name, so it outgrew the 64 KiB property limit itself. When that list would be too large, each manifest entry now records only its chunk count (`{"OriginalHeader":"Data","SplitCount":2300}`) and the chunk names are implied. Smaller values keep the listed form, so existing readers are unaffected, and `Get-AzDataTableLargeEntity` reads both forms.
+
+## [3.8.4] - 2027-01-01
+
+### Changed
+
+- Query responses are read into pooled buffers and split properties are rejoined with a single copy, roughly halving the memory allocated when reading large tables. The pool keeps at most four buffers per size up to 4 MB, the largest page Azure Table storage returns, and larger responses are read without pooling.
+- Updated `Microsoft.VisualStudio.Threading` from 18.12.1 to 18.13.4.
+
+### Security
+
+- Updated the bundled `System.Text.Json` from 10.0.10 to 10.0.16 to address two denial-of-service vulnerabilities (#167).
+
+## [3.8.3] - 2026-11-10
+
+### Changed
+
+- Reusing table clients for repeated connection-string operations reduces setup overhead.
+
+### Fixed
+
+- `Get-AzDataTableLargeEntity` now uses the root-row value when a property is duplicated across split rows, preventing stale values from being concatenated. For example, a current value of `Completed` could previously be returned as `CompletedPlanned` when a split row still held the old value `Planned`.
+
+## [3.8.2] - 2026-10-04
+
+### Fixed
+
 - `Remove-AzDataTableLargeEntity`, and the stale part cleanup of `Add-` and `Update-AzDataTableLargeEntity`, no longer scan the whole partition to find part rows. Part rows were looked up by filtering on `OriginalEntityId`, which is not a key, so every lookup read every row in the partition and removing entities from large partitions took minutes per batch. Part rows are now found by their RowKey range, an index seek, and confirmed by `OriginalEntityId`.
 
 ## [3.8.1] - 2026-09-18
@@ -162,7 +190,10 @@ Bumped Microsoft.VisualStudio.Threading from 17.14.15 to 18.7.23 (#132)
 
 ## 3.1.1 - 2023-05-03
 
-[unreleased]: https://github.com/PalmEmanuel/AzBobbyTables/compare/v3.8.1...HEAD
+[unreleased]: https://github.com/PalmEmanuel/AzBobbyTables/compare/v3.8.4...HEAD
+[3.8.4]: https://github.com/PalmEmanuel/AzBobbyTables/compare/v3.8.3...v3.8.4
+[3.8.3]: https://github.com/PalmEmanuel/AzBobbyTables/compare/v3.8.2...v3.8.3
+[3.8.2]: https://github.com/PalmEmanuel/AzBobbyTables/compare/v3.8.1...v3.8.2
 [3.8.1]: https://github.com/PalmEmanuel/AzBobbyTables/compare/v3.8.0...v3.8.1
 [3.8.0]: https://github.com/PalmEmanuel/AzBobbyTables/compare/v3.7.1...v3.8.0
 [3.7.1]: https://github.com/PalmEmanuel/AzBobbyTables/compare/v3.7.0...v3.7.1

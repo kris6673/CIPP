@@ -1125,7 +1125,8 @@ PS C:\&gt; $UserEntities = Get-AzDataTableEntity -Property 'FirstName','Age' -Co
       <maml:para>Get one or more entities from an Azure Table, reassembling entities added with `Add-AzDataTableLargeEntity` that were split across multiple properties or rows because they exceeded the Azure Table Storage size limits.</maml:para>
       <maml:para>Rows belonging to one logical entity are recognized by their `OriginalEntityId` property and merged in `PartIndex` order, after which chunked properties recorded in the `SplitOverProps` manifest are joined back into their original single property. Entities that were never split are returned as-is.</maml:para>
       <maml:para>If both a plain row and leftover part rows exist for the same RowKey, the plain row wins, so an entity that was rewritten smaller after having been split still reads correctly.</maml:para>
-      <maml:para>Since split entities span multiple rows, First, Skip, Sort and Count operate on rows before reassembly. If a filter matches only some rows of a split entity, the cmdlet fetches the missing rows before reassembly. A Property selection that excludes the split markers (OriginalEntityId, PartIndex, SplitOverProps, PartCount and the chunk properties) prevents reassembly.</maml:para>
+      <maml:para>If a property appears on more than one row of a split entity, the value on the first row (the row whose RowKey is the entity's own) is returned. This happens when a split-unaware update such as `Update-AzDataTableEntity` merges a property onto that row while an older copy remains on a part row.</maml:para>
+      <maml:para>Since split entities span multiple rows, First, Skip, Sort and Count operate on rows before reassembly. If a filter matches only some rows of a split entity, the cmdlet fetches the missing rows before reassembly. Only the rows of that entity are fetched, so other entities whose RowKey starts with the same text are not returned. A Property selection that excludes the split markers (OriginalEntityId, PartIndex, SplitOverProps, PartCount and the chunk properties) prevents reassembly.</maml:para>
       <maml:para>When none of the parameters First, Skip or Sort are specified, entities are streamed to the pipeline as they are read instead of being collected first.</maml:para>
     </maml:description>
     <command:syntax>
@@ -1398,6 +1399,85 @@ PS C:\&gt; Get-AzDataTableLargeEntity -Context $Context -Filter "PartitionKey eq
         <maml:uri></maml:uri>
       </maml:navigationLink>
     </command:relatedLinks>
+  </command:command>
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
+      <command:name>Get-AzDataTableStatistic</command:name>
+      <command:verb>Get</command:verb>
+      <command:noun>AzDataTableStatistic</command:noun>
+      <maml:description>
+        <maml:para>Gets the request counts per table and HTTP method that this process has sent through the module.</maml:para>
+      </maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>The cmdlet returns, per table and HTTP method, the requests the module's table clients sent across all runspaces of the process: requests, bytes sent and received, errors with a count per status code (ErrorCodes), and throttled responses. A transaction the service rejects inside its 202 response counts as an error of that BATCH, with the failed operation's status. Transactions are counted under BATCH, or BATCH-DELETE when they only delete, and retries as separate requests. Deletes count no bytes sent, so bytes sent are what was written.</maml:para>
+      <maml:para>Counting is off, and the cmdlet returns nothing, unless the `AZBOBBYTABLES_STATISTICS` environment variable is `1` or `true` when the module loads.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Get-AzDataTableStatistic</maml:name>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Reset</maml:name>
+          <maml:description>
+            <maml:para>Zero the counters as they are read, so each call returns only what happened since the last one.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Reset</maml:name>
+        <maml:description>
+          <maml:para>Zero the counters as they are read, so each call returns only what happened since the last one.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>None</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para></maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>System.Object</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para></maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para></maml:para>
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- Example 1 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Get-AzDataTableStatistic -Reset</dev:code>
+        <dev:remarks>
+          <maml:para>Gets the counts since the previous call with `-Reset` and starts counting again from zero.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks />
   </command:command>
   <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
     <command:details>

@@ -4,7 +4,7 @@
 RootModule = 'AzBobbyTables.PS.dll'
 
 # Version number of this module.
-ModuleVersion = '3.8.2'
+ModuleVersion = '3.8.4'
 
 # Supported PSEditions
 CompatiblePSEditions = @('Core')
@@ -115,13 +115,28 @@ PrivateData = @{
         # IconUri = ''
 
         # ReleaseNotes of this module
-          ReleaseNotes = '## [3.8.2] - 2026-10-04
+          ReleaseNotes = @('## [3.4.0] - 2027-01-02
 
 ### Fixed
 
-- `Remove-AzDataTableLargeEntity`, and the stale part cleanup of `Add-` and `Update-AzDataTableLargeEntity`, no longer scan the whole partition to find part rows. Part rows were looked up by filtering on `OriginalEntityId`, which is not a key, so every lookup read every row in the partition and removing entities from large partitions took minutes per batch. Part rows are now found by their RowKey range, an index seek, and confirmed by `OriginalEntityId`.
+- `Get-AzDataTableLargeEntity` no longer returns other entities whose RowKey starts with the RowKey of a split entity it reassembles. When a filter matched only some rows of a split entity, the missing rows were fetched by a RowKey range starting at the entity''s own RowKey, so reading `task1` also returned a complete `task10` or `task1-partner` from the same partition and downloaded all of their rows. Part rows are now fetched from the `{RowKey}-part` range and kept only when `OriginalEntityId` names the entity, and the root row is read by key only when the filter did not return it. Recovery also no longer downloads the root row a second time.
+- `Add-AzDataTableLargeEntity` and `Update-AzDataTableLargeEntity` no longer fail with `PropertyValueTooLarge` on a string of more than roughly 66 million characters. The `SplitOverProps` manifest listed every chunk property by name, so it outgrew the 64 KiB property limit itself. When that list would be too large, each manifest entry now records only its chunk count (`{"OriginalHeader":"Data","SplitCount":2300}`) and the chunk names are implied. Smaller values keep the listed form, so existing readers are unaffected, and `Get-AzDataTableLargeEntity` reads both forms.
 
-'
+','## [3.4.0] - 2025-07-03
+
+### Added
+
+- Added SortedList as valid type for -Entity parameter [#52](https://github.com/PalmEmanuel/AzBobbyTables/issues/52)
+- New command `Get-AzDataTableSupportedEntityType` to get the supported data types for the module when using `-Entity` parameter
+
+### Changed
+
+- Dependency version bumps
+- Rewrote core module logic to add a converter system which allows for flexible entity types
+- Updated gitversion config for build and release
+- Improved module tests for the new type converter system
+
+')
 
         # Prerelease string of this module
         # Prerelease = ''
